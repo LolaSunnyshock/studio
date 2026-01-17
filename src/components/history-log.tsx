@@ -26,6 +26,8 @@ interface HistoryLogProps {
 }
 
 export function HistoryLog({ history }: HistoryLogProps) {
+  const formatCurrency = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
   return (
     <Card className="shadow-lg h-full">
       <CardHeader>
@@ -35,12 +37,12 @@ export function HistoryLog({ history }: HistoryLogProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-[520px]">
+        <ScrollArea className="h-[820px]">
           {history.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Documento</TableHead>
+                  <TableHead>Detalhes</TableHead>
                   <TableHead className="text-right">Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -49,9 +51,12 @@ export function HistoryLog({ history }: HistoryLogProps) {
                   <TableRow key={item.id}>
                     <TableCell>
                       <div className="font-medium">{item.documentNumber}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.totalValue)}
-                        {' em '}{new Date(item.date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                      <div className="text-sm text-muted-foreground truncate" title={item.servicoExecutado}>{item.servicoExecutado}</div>
+                      <div className="grid grid-cols-2 gap-x-2 text-sm text-muted-foreground">
+                        <div>Total: {formatCurrency(item.totalValue)}</div>
+                        <div>Líquido: {formatCurrency(item.valorLiquido)}</div>
+                        <div>ISS: {formatCurrency(item.valorIss)} ({item.porcentagemIss}%)</div>
+                        <div>INSS: {formatCurrency(item.valorInss)} ({item.porcentagemInss}%)</div>
                       </div>
                        <div className="text-sm text-muted-foreground">
                         {item.serviceLocation}, {item.taxMunicipality}
@@ -60,15 +65,17 @@ export function HistoryLog({ history }: HistoryLogProps) {
                         {formatDistanceToNow(new Date(item.timestamp), { addSuffix: true })}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right align-top">
                       <Badge
                         variant={item.status === 'invalid' ? 'destructive' : 'default'}
                         className={cn(
-                          item.status === 'valid' &&
-                            'bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-700/50'
+                          'capitalize',
+                          item.status === 'valid'
+                            ? 'bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900/50 dark:text-green-300 dark:border-green-700/50'
+                            : ''
                         )}
                       >
-                        {item.status}
+                        {item.status === 'valid' ? 'Válido' : 'Inválido'}
                       </Badge>
                     </TableCell>
                   </TableRow>

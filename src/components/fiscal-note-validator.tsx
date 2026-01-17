@@ -7,12 +7,12 @@ import {
   Loader2,
   XCircle,
 } from 'lucide-react';
-import { useState, useCallback, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { handleExtractData } from '@/app/actions';
-import type { FiscalNote, ValidationHistoryItem } from '@/lib/types';
+import type { ValidationHistoryItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
 const formSchema = z.object({
   documentNumber: z.string().min(1, 'O número do documento é obrigatório.'),
@@ -41,6 +42,13 @@ const formSchema = z.object({
     .positive('O valor total deve ser um número positivo.'),
   serviceLocation: z.string().min(1, 'O local do serviço é obrigatório.'),
   taxMunicipality: z.string().min(1, 'O município de incidência é obrigatório.'),
+  servicoExecutado: z.string().min(1, 'O serviço executado é obrigatório.'),
+  numeroAtividade: z.string().optional(),
+  porcentagemIss: z.coerce.number().min(0, 'A porcentagem do ISS não pode ser negativa.'),
+  valorIss: z.coerce.number().min(0, 'O valor do ISS não pode ser negativo.'),
+  porcentagemInss: z.coerce.number().min(0, 'A porcentagem do INSS não pode ser negativa.'),
+  valorInss: z.coerce.number().min(0, 'O valor do INSS não pode ser negativo.'),
+  valorLiquido: z.coerce.number().min(0, 'O valor líquido não pode ser negativo.'),
 });
 
 type ValidationResult = {
@@ -70,17 +78,24 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
       totalValue: 0,
       serviceLocation: '',
       taxMunicipality: '',
+      servicoExecutado: '',
+      numeroAtividade: '',
+      porcentagemIss: 0,
+      valorIss: 0,
+      porcentagemInss: 0,
+      valorInss: 0,
+      valorLiquido: 0,
     },
   });
 
   const handleFileChange = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const file = files[0];
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
       toast({
         variant: 'destructive',
         title: 'Arquivo Inválido',
-        description: 'Por favor, envie um arquivo de imagem.',
+        description: 'Por favor, envie um arquivo de imagem ou PDF.',
       });
       return;
     }
@@ -98,6 +113,13 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
             totalValue: result.data.totalValue,
             serviceLocation: result.data.serviceLocation,
             taxMunicipality: result.data.taxMunicipality,
+            servicoExecutado: result.data.servicoExecutado,
+            numeroAtividade: result.data.numeroAtividade,
+            porcentagemIss: result.data.porcentagemIss,
+            valorIss: result.data.valorIss,
+            porcentagemInss: result.data.porcentagemInss,
+            valorInss: result.data.valorInss,
+            valorLiquido: result.data.valorLiquido,
           });
           toast({
             title: 'Extração bem-sucedida',
@@ -141,21 +163,21 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
         let status: 'valid' | 'invalid' = 'valid';
         let message = 'Nota fiscal é válida.';
 
-        if (values.documentNumber.length < 5) {
+        if (values.documentNumber.length < 1) {
           status = 'invalid';
-          message = 'Número de Documento Inválido: Deve ter pelo menos 5 caracteres.';
+          message = 'Número de Documento Inválido: Deve ser preenchido.';
         } else if (new Date(values.date).toString() === 'Invalid Date') {
           status = 'invalid';
           message = 'Data Inválida: O formato da data não é reconhecido.';
-        } else if (values.totalValue <= 1) {
+        } else if (values.totalValue <= 0) {
             status = 'invalid';
-            message = 'Valor Total Inválido: Deve ser maior que 1.';
-        } else if (values.serviceLocation.length < 3) {
+            message = 'Valor Total Inválido: Deve ser maior que 0.';
+        } else if (values.servicoExecutado.length < 3) {
             status = 'invalid';
-            message = 'Local de Prestação de Serviço Inválido: Deve ter pelo menos 3 caracteres.';
-        } else if (values.taxMunicipality.length < 3) {
+            message = 'Serviço Executado Inválido: Deve ter pelo menos 3 caracteres.';
+        } else if (values.valorLiquido > 0 && values.valorLiquido > values.totalValue) {
             status = 'invalid';
-            message = 'Município de Incidência Inválido: Deve ter pelo menos 3 caracteres.';
+            message = 'Valor Líquido não pode ser maior que o Valor Total.';
         }
         
         setValidationResult({ status, message });
@@ -195,14 +217,14 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                   <span className="font-semibold">Clique para enviar</span> ou arraste e solte
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  PNG, JPG, ou outros formatos de imagem
+                  PNG, JPG, PDF, ou outros formatos de imagem
                 </p>
               </div>
               <Input
                 id="dropzone-file"
                 type="file"
                 className="hidden"
-                accept="image/*"
+                accept="image/*,application/pdf"
                 onChange={(e) => handleFileChange(e.target.files)}
                 disabled={isExtracting}
               />
@@ -224,54 +246,15 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
           
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="documentNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número do Documento</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 987654321" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="serviceLocation"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Local de Prestação de Serviço</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., São Paulo" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="taxMunicipality"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Município de Incidência</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., São Paulo" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="date"
+                  name="documentNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Data</FormLabel>
+                      <FormLabel>Número do Documento</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input placeholder="e.g., 987654321" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -279,18 +262,162 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                 />
                 <FormField
                   control={form.control}
-                  name="totalValue"
+                  name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Valor Total</FormLabel>
+                      <FormLabel>Data de Emissão</FormLabel>
                       <FormControl>
-                        <Input type="number" step="0.01" placeholder="e.g., 123.45" {...field} />
+                        <Input type="date" {...field} readOnly />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="servicoExecutado"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Serviço Executado</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Descrição do serviço" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="serviceLocation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Local de Prestação de Serviço</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., São Paulo" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="taxMunicipality"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Município de Incidência</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., São Paulo" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="numeroAtividade"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Número da Atividade</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 01.07" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="totalValue"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Valor Total</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" placeholder="e.g., 123.45" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="valorIss"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Valor do ISS</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" placeholder="e.g., 6.17" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="porcentagemIss"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>% ISS</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" placeholder="e.g., 5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="valorInss"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Valor do INSS</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" placeholder="e.g., 1.23" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="porcentagemInss"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>% INSS</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" placeholder="e.g., 1" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <FormField
+                control={form.control}
+                name="valorLiquido"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Valor Líquido</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.01" placeholder="e.g., 122.22" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <Button type="submit" className="w-full !mt-6" disabled={isvalidating}>
                 {isvalidating ? (
