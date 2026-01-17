@@ -16,7 +16,6 @@ export default function Home() {
               fill
               priority
               className="object-cover"
-              data-ai-hint={headerBackground['data-ai-hint']}
             />
             <div className="absolute inset-0 bg-black/50" />
             <h1 className="relative z-10 text-4xl font-bold text-white">
