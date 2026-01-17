@@ -2,10 +2,13 @@
 
 import Image from 'next/image';
 import { FiscalNoteValidator } from '@/components/fiscal-note-validator';
-import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export default function Home() {
-  const { headerBackground } = placeholderImages;
+  const headerBackground = {
+    src: "https://storage.googleapis.com/res-aif-prod/v1/mediastore/project/351605330896/1722808745524_0.png",
+    alt: "Gestão Documental Setor Administrativo"
+  };
+
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
