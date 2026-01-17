@@ -155,10 +155,19 @@ export function FiscalNoteValidator() {
         let status: 'valid' | 'invalid' = 'valid';
         let message = 'Nota fiscal é válida.';
 
+        let dateToValidate;
+        const dateParts = values.date.split('/');
+        if (dateParts.length === 3 && dateParts[2].length === 4) {
+          // Handles DD/MM/YYYY format
+          dateToValidate = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}T00:00:00`);
+        } else {
+          dateToValidate = new Date(values.date);
+        }
+
         if (values.documentNumber.length < 1) {
           status = 'invalid';
           message = 'Número de Documento Inválido: Deve ser preenchido.';
-        } else if (new Date(values.date).toString() === 'Invalid Date') {
+        } else if (dateToValidate.toString() === 'Invalid Date') {
           status = 'invalid';
           message = 'Data Inválida: O formato da data não é reconhecido.';
         } else if (values.totalValue <= 0) {
@@ -251,7 +260,7 @@ export function FiscalNoteValidator() {
                     <FormItem>
                       <FormLabel>Data de Emissão</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} readOnly />
+                        <Input type="text" {...field} readOnly />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
