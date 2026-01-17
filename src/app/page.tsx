@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import { FiscalNoteValidator } from '@/components/fiscal-note-validator';
+import headerBackgroundImage from '@/app/lib/Image/Imagem de fundo.png';
 
 export default function Home() {
   const headerBackground = {
-    src: "https://storage.googleapis.com/res-aif-prod/v1/mediastore/project/351605330896/1722808745524_0.png",
+    src: headerBackgroundImage,
     alt: "Gestão Documental Setor Administrativo"
   };
 
