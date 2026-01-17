@@ -19,7 +19,7 @@ export default function Home() {
               alt={headerBackground.alt}
               fill
               priority
-              className="object-cover"
+              className="object-contain"
             />
             <div className="absolute inset-0 bg-black/50" />
             <h1 className="relative z-10 text-4xl font-bold text-white">
