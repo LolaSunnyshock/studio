@@ -9,18 +9,19 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
-        <header className="mb-8 text-center">
-          <div className="flex justify-center mb-4">
+        <header className="mb-8 flex items-center justify-center gap-6">
             <Image
               src={logo.src}
               alt={logo.alt}
-              width={logo.width}
-              height={logo.height}
+              width={200}
+              height={60}
               data-ai-hint={logo['data-ai-hint']}
               priority
               className="object-contain"
             />
-          </div>
+            <h1 className="text-3xl font-bold text-foreground">
+              Validador de Nota Fiscal
+            </h1>
         </header>
 
         <div className="max-w-3xl mx-auto">
