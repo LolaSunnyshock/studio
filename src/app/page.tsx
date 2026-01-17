@@ -13,19 +13,18 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-xl mx-auto">
           <header className="flex items-center gap-6 mb-8">
-            <div className="relative h-48 w-48 flex-shrink-0">
+            <div className="relative h-20 w-20 flex-shrink-0">
               <Image
                 src={headerBackgroundImage}
                 alt={headerBackground.alt}
                 fill
                 priority
-                sizes="192px"
-                className="rounded-full object-cover border-2 border-border"
+                className="rounded-full object-contain border-2 border-border"
               />
             </div>
-            <h1 className="text-4xl font-bold">
+            <h1 className="text-3xl font-bold">
               Validador de Nota Fiscal
             </h1>
           </header>
