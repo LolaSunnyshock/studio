@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'FiscalNote Check',
-  description: 'Automatically extract and validate fiscal note data.',
+  title: 'Verificador de Nota Fiscal',
+  description: 'Extraia e valide dados de notas fiscais automaticamente.',
 };
 
 export default function RootLayout({

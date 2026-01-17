@@ -21,12 +21,12 @@ export default function Home() {
           <div className="inline-flex items-center justify-center gap-2 mb-2">
             <FileText className="h-8 w-8 text-primary" />
             <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-              FiscalNote Check
+              Verificador de Nota Fiscal
             </h1>
           </div>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Automatically extract fiscal note data using AI and validate it in
-            real-time. Upload a document to start or enter the details manually.
+            Extraia dados de notas fiscais automaticamente usando IA e valide-os 
+            em tempo real. Envie um documento para começar ou insira os detalhes manualmente.
           </p>
         </header>
 
@@ -40,7 +40,7 @@ export default function Home() {
         </div>
       </main>
       <footer className="py-6 text-center text-sm text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} FiscalNote Check. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Verificador de Nota Fiscal. Todos os direitos reservados.</p>
       </footer>
     </div>
   );

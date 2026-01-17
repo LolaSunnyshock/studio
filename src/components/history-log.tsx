@@ -29,9 +29,9 @@ export function HistoryLog({ history }: HistoryLogProps) {
   return (
     <Card className="shadow-lg h-full">
       <CardHeader>
-        <CardTitle>History Log</CardTitle>
+        <CardTitle>Histórico de Validações</CardTitle>
         <CardDescription>
-          A chronological list of past validation checks.
+          Uma lista cronológica de verificações de validação anteriores.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -40,7 +40,7 @@ export function HistoryLog({ history }: HistoryLogProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Document</TableHead>
+                  <TableHead>Documento</TableHead>
                   <TableHead className="text-right">Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -50,8 +50,11 @@ export function HistoryLog({ history }: HistoryLogProps) {
                     <TableCell>
                       <div className="font-medium">{item.documentNumber}</div>
                       <div className="text-sm text-muted-foreground">
-                        {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.totalValue)}
-                        {' on '}{new Date(item.date).toLocaleDateString()}
+                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.totalValue)}
+                        {' em '}{new Date(item.date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                      </div>
+                       <div className="text-sm text-muted-foreground">
+                        {item.serviceLocation}, {item.taxMunicipality}
                       </div>
                       <div className="text-xs text-muted-foreground/80 mt-1">
                         {formatDistanceToNow(new Date(item.timestamp), { addSuffix: true })}
@@ -74,8 +77,8 @@ export function HistoryLog({ history }: HistoryLogProps) {
             </Table>
           ) : (
             <div className="flex flex-col items-center justify-center h-[200px] text-center p-4 border-2 border-dashed rounded-lg">
-              <p className="text-sm text-muted-foreground">No validations yet.</p>
-              <p className="text-xs text-muted-foreground">Your recent checks will appear here.</p>
+              <p className="text-sm text-muted-foreground">Nenhuma validação ainda.</p>
+              <p className="text-xs text-muted-foreground">Suas verificações recentes aparecerão aqui.</p>
             </div>
           )}
         </ScrollArea>

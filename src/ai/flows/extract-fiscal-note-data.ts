@@ -24,6 +24,8 @@ const ExtractFiscalNoteDataOutputSchema = z.object({
   documentNumber: z.string().describe('The document number of the fiscal note.'),
   date: z.string().describe('The date of the fiscal note.'),
   totalValue: z.number().describe('The total value of the fiscal note.'),
+  serviceLocation: z.string().describe('The location where the service was provided (Local de Prestação de Serviço).'),
+  taxMunicipality: z.string().describe('The municipality for tax purposes (Município de Incidência).'),
 });
 export type ExtractFiscalNoteDataOutput = z.infer<typeof ExtractFiscalNoteDataOutputSchema>;
 
@@ -35,18 +37,20 @@ const prompt = ai.definePrompt({
   name: 'extractFiscalNoteDataPrompt',
   input: {schema: ExtractFiscalNoteDataInputSchema},
   output: {schema: ExtractFiscalNoteDataOutputSchema},
-  prompt: `You are an expert in extracting data from fiscal notes.
+  prompt: `Você é um especialista em extrair dados de notas fiscais.
 
-  Extract the following information from the fiscal note document:
-  - Document Number
-  - Date
-  - Total Value
+  Extraia as seguintes informações do documento de nota fiscal:
+  - Número do Documento
+  - Data
+  - Valor Total
+  - Local de Prestação de Serviço
+  - Município de Incidência
 
-  Use the following document as the source of information:
+  Use o seguinte documento como fonte de informação:
 
-  Document: {{media url=documentDataUri}}
+  Documento: {{media url=documentDataUri}}
 
-  Return the data in JSON format.`,
+  Retorne os dados em formato JSON.`,
 });
 
 const extractFiscalNoteDataFlow = ai.defineFlow(

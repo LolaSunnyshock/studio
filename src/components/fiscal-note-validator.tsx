@@ -34,11 +34,13 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
-  documentNumber: z.string().min(1, 'Document number is required.'),
-  date: z.string().min(1, 'Date is required.'),
+  documentNumber: z.string().min(1, 'O número do documento é obrigatório.'),
+  date: z.string().min(1, 'A data é obrigatória.'),
   totalValue: z.coerce
-    .number({ invalid_type_error: 'Must be a number' })
-    .positive('Total value must be a positive number.'),
+    .number({ invalid_type_error: 'Deve ser um número' })
+    .positive('O valor total deve ser um número positivo.'),
+  serviceLocation: z.string().min(1, 'O local do serviço é obrigatório.'),
+  taxMunicipality: z.string().min(1, 'O município de incidência é obrigatório.'),
 });
 
 type ValidationResult = {
@@ -66,6 +68,8 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
       documentNumber: '',
       date: '',
       totalValue: 0,
+      serviceLocation: '',
+      taxMunicipality: '',
     },
   });
 
@@ -75,8 +79,8 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
     if (!file.type.startsWith('image/')) {
       toast({
         variant: 'destructive',
-        title: 'Invalid File',
-        description: 'Please upload an image file.',
+        title: 'Arquivo Inválido',
+        description: 'Por favor, envie um arquivo de imagem.',
       });
       return;
     }
@@ -92,15 +96,17 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
             documentNumber: result.data.documentNumber,
             date: result.data.date,
             totalValue: result.data.totalValue,
+            serviceLocation: result.data.serviceLocation,
+            taxMunicipality: result.data.taxMunicipality,
           });
           toast({
-            title: 'Extraction Successful',
-            description: 'Fiscal note data has been populated.',
+            title: 'Extração bem-sucedida',
+            description: 'Os dados da nota fiscal foram preenchidos.',
           });
         } else {
           toast({
             variant: 'destructive',
-            title: 'Extraction Failed',
+            title: 'Falha na Extração',
             description: result.error,
           });
         }
@@ -133,17 +139,23 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
       // Simulate API call for validation
       setTimeout(() => {
         let status: 'valid' | 'invalid' = 'valid';
-        let message = 'Fiscal note is valid.';
+        let message = 'Nota fiscal é válida.';
 
         if (values.documentNumber.length < 5) {
           status = 'invalid';
-          message = 'Invalid Document Number: Must be at least 5 characters.';
+          message = 'Número de Documento Inválido: Deve ter pelo menos 5 caracteres.';
         } else if (new Date(values.date).toString() === 'Invalid Date') {
           status = 'invalid';
-          message = 'Invalid Date: The date format is not recognized.';
+          message = 'Data Inválida: O formato da data não é reconhecido.';
         } else if (values.totalValue <= 1) {
             status = 'invalid';
-            message = 'Invalid Total Value: Must be greater than 1.';
+            message = 'Valor Total Inválido: Deve ser maior que 1.';
+        } else if (values.serviceLocation.length < 3) {
+            status = 'invalid';
+            message = 'Local de Prestação de Serviço Inválido: Deve ter pelo menos 3 caracteres.';
+        } else if (values.taxMunicipality.length < 3) {
+            status = 'invalid';
+            message = 'Município de Incidência Inválido: Deve ter pelo menos 3 caracteres.';
         }
         
         setValidationResult({ status, message });
@@ -162,10 +174,9 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle>Validate Fiscal Note</CardTitle>
+        <CardTitle>Validar Nota Fiscal</CardTitle>
         <CardDescription>
-          Upload a document for automatic data extraction or fill in the details
-          manually.
+          Faça o upload de um documento para extração automática de dados ou preencha os detalhes manualmente.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -181,10 +192,10 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 <FileUp className="w-10 h-10 mb-3 text-muted-foreground" />
                 <p className="mb-2 text-sm text-muted-foreground">
-                  <span className="font-semibold">Click to upload</span> or drag and drop
+                  <span className="font-semibold">Clique para enviar</span> ou arraste e solte
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  PNG, JPG, or other image formats
+                  PNG, JPG, ou outros formatos de imagem
                 </p>
               </div>
               <Input
@@ -200,14 +211,14 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
             {isExtracting && (
                 <div className="flex items-center justify-center mt-4 text-sm text-muted-foreground">
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Extracting data, please wait...
+                    Extraindo dados, por favor aguarde...
                 </div>
             )}
           </form>
           
           <div className="flex items-center space-x-4">
             <div className="flex-1 border-t"></div>
-            <span className="text-xs text-muted-foreground uppercase">Or</span>
+            <span className="text-xs text-muted-foreground uppercase">Ou</span>
             <div className="flex-1 border-t"></div>
           </div>
           
@@ -218,9 +229,35 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                 name="documentNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Document Number</FormLabel>
+                    <FormLabel>Número do Documento</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g., 987654321" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="serviceLocation"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Local de Prestação de Serviço</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., São Paulo" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="taxMunicipality"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Município de Incidência</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., São Paulo" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -232,7 +269,7 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date</FormLabel>
+                      <FormLabel>Data</FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -245,7 +282,7 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                   name="totalValue"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Total Value</FormLabel>
+                      <FormLabel>Valor Total</FormLabel>
                       <FormControl>
                         <Input type="number" step="0.01" placeholder="e.g., 123.45" {...field} />
                       </FormControl>
@@ -258,9 +295,9 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
               <Button type="submit" className="w-full !mt-6" disabled={isvalidating}>
                 {isvalidating ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Validating...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Validando...
                   </>
-                ) : 'Validate Note'}
+                ) : 'Validar Nota'}
               </Button>
             </form>
           </Form>
@@ -284,7 +321,7 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                       'text-green-800 dark:text-green-400': validationResult.status === 'valid',
                       'text-red-800 dark:text-red-400': validationResult.status === 'invalid',
                     })}>
-                      {validationResult.status === 'valid' ? 'Validation Successful' : 'Validation Failed'}
+                      {validationResult.status === 'valid' ? 'Validação bem-sucedida' : 'Falha na Validação'}
                     </p>
                     <p className={cn('text-sm', {
                       'text-green-700 dark:text-green-500': validationResult.status === 'valid',
