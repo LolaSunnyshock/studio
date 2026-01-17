@@ -5,21 +5,21 @@ import { FiscalNoteValidator } from '@/components/fiscal-note-validator';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export default function Home() {
-  const { logo } = placeholderImages;
+  const { headerBackground } = placeholderImages;
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
-        <header className="mb-8 flex items-center justify-center gap-6">
+        <header className="relative mb-8 flex h-48 items-center justify-center overflow-hidden rounded-lg">
             <Image
-              src={logo.src}
-              alt={logo.alt}
-              width={200}
-              height={60}
-              data-ai-hint={logo['data-ai-hint']}
+              src={headerBackground.src}
+              alt={headerBackground.alt}
+              fill
               priority
-              className="object-contain"
+              className="object-cover"
+              data-ai-hint={headerBackground['data-ai-hint']}
             />
-            <h1 className="text-3xl font-bold text-foreground">
+            <div className="absolute inset-0 bg-black/50" />
+            <h1 className="relative z-10 text-4xl font-bold text-white">
               Validador de Nota Fiscal
             </h1>
         </header>

@@ -1,9 +1,9 @@
 {
-  "logo": {
-    "src": "https://picsum.photos/seed/gestao-documental-admin/500/150",
-    "width": 500,
-    "height": 150,
-    "alt": "Gestão Documental Setor Administrativo Logo",
+  "headerBackground": {
+    "src": "https://picsum.photos/seed/gestao-documental-fundo/1200/300",
+    "width": 1200,
+    "height": 300,
+    "alt": "Gestão Documental Setor Administrativo",
     "data-ai-hint": "document management office"
   }
 }
