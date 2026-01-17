@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
-        <header className="relative mb-8 flex h-48 items-center justify-center overflow-hidden rounded-lg">
+        <header className="relative mb-8 flex h-64 items-center justify-center overflow-hidden rounded-lg">
             <Image
               src={headerBackground.src}
               alt={headerBackground.alt}
