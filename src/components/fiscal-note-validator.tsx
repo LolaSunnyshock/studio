@@ -17,9 +17,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import {
   Form,
@@ -188,13 +185,7 @@ export function FiscalNoteValidator() {
 
   return (
     <Card className="shadow-md">
-      <CardHeader>
-        <CardTitle>Validar Nota Fiscal</CardTitle>
-        <CardDescription>
-          Faça o upload de um documento para extração automática de dados ou preencha os detalhes manualmente.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <div className="space-y-6">
           <form onDragEnter={handleDrag} onSubmit={e => e.preventDefault()}>
             <label

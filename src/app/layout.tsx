@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Verificador de Nota Fiscal',
+  title: 'Validador de Nota Fiscal',
   description: 'Extraia e valide dados de notas fiscais automaticamente.',
 };
 
