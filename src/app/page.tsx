@@ -1,19 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { FileText } from 'lucide-react';
 
-import type { ValidationHistoryItem } from '@/lib/types';
 import { FiscalNoteValidator } from '@/components/fiscal-note-validator';
-import { HistoryLog } from '@/components/history-log';
 
 export default function Home() {
-  const [history, setHistory] = useState<ValidationHistoryItem[]>([]);
-
-  const handleNewValidation = (item: ValidationHistoryItem) => {
-    setHistory(prev => [item, ...prev.slice(0, 19)]);
-  };
-
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <main className="container mx-auto p-4 md:p-8">
@@ -30,13 +21,8 @@ export default function Home() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3">
-            <FiscalNoteValidator onValidate={handleNewValidation} />
-          </div>
-          <div className="lg:col-span-2">
-            <HistoryLog history={history} />
-          </div>
+        <div className="max-w-3xl mx-auto">
+          <FiscalNoteValidator />
         </div>
       </main>
       <footer className="py-6 text-center text-sm text-muted-foreground">

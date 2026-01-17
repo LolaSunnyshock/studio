@@ -12,7 +12,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { handleExtractData } from '@/app/actions';
-import type { ValidationHistoryItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,7 +42,6 @@ const formSchema = z.object({
   serviceLocation: z.string().min(1, 'O local do serviço é obrigatório.'),
   taxMunicipality: z.string().min(1, 'O município de incidência é obrigatório.'),
   servicoExecutado: z.string().min(1, 'O serviço executado é obrigatório.'),
-  numeroAtividade: z.string().optional(),
   porcentagemIss: z.coerce.number().min(0, 'A porcentagem do ISS não pode ser negativa.'),
   valorIss: z.coerce.number().min(0, 'O valor do ISS não pode ser negativo.'),
   porcentagemInss: z.coerce.number().min(0, 'A porcentagem do INSS não pode ser negativa.'),
@@ -56,11 +54,7 @@ type ValidationResult = {
   message: string;
 };
 
-interface FiscalNoteValidatorProps {
-  onValidate: (item: ValidationHistoryItem) => void;
-}
-
-export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
+export function FiscalNoteValidator() {
   const [isExtracting, startExtractionTransition] = useTransition();
   const [isvalidating, startValidationTransition] = useTransition();
   const [dragActive, setDragActive] = useState(false);
@@ -79,7 +73,6 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
       serviceLocation: '',
       taxMunicipality: '',
       servicoExecutado: '',
-      numeroAtividade: '',
       porcentagemIss: 0,
       valorIss: 0,
       porcentagemInss: 0,
@@ -114,7 +107,6 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
             serviceLocation: result.data.serviceLocation,
             taxMunicipality: result.data.taxMunicipality,
             servicoExecutado: result.data.servicoExecutado,
-            numeroAtividade: result.data.numeroAtividade,
             porcentagemIss: result.data.porcentagemIss,
             valorIss: result.data.valorIss,
             porcentagemInss: result.data.porcentagemInss,
@@ -181,20 +173,12 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
         }
         
         setValidationResult({ status, message });
-
-        const historyItem: ValidationHistoryItem = {
-          ...values,
-          id: crypto.randomUUID(),
-          status,
-          timestamp: new Date().toISOString(),
-        };
-        onValidate(historyItem);
       }, 1000);
     });
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-md">
       <CardHeader>
         <CardTitle>Validar Nota Fiscal</CardTitle>
         <CardDescription>
@@ -280,9 +264,9 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                 name="servicoExecutado"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Serviço Executado</FormLabel>
+                    <FormLabel>Serviço Executado / Nº Atividade</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Descrição do serviço" {...field} />
+                      <Textarea placeholder="Descrição do serviço e número da atividade" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -317,27 +301,16 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                   )}
                 />
               </div>
+              
+              <div className="border-t my-6"></div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="numeroAtividade"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Número da Atividade</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 01.07" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   <FormField
                     control={form.control}
                     name="totalValue"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Valor Total</FormLabel>
+                        <FormLabel>Valor Bruto / Total</FormLabel>
                         <FormControl>
                           <Input type="number" step="0.01" placeholder="e.g., 123.45" {...field} />
                         </FormControl>
@@ -345,9 +318,22 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={form.control}
+                    name="valorLiquido"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Valor Líquido</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" placeholder="e.g., 122.22" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <FormField
                   control={form.control}
                   name="valorIss"
@@ -374,9 +360,6 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                     </FormItem>
                   )}
                 />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="valorInss"
@@ -404,20 +387,6 @@ export function FiscalNoteValidator({ onValidate }: FiscalNoteValidatorProps) {
                   )}
                 />
               </div>
-              
-              <FormField
-                control={form.control}
-                name="valorLiquido"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Valor Líquido</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" placeholder="e.g., 122.22" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               <Button type="submit" className="w-full !mt-6" disabled={isvalidating}>
                 {isvalidating ? (

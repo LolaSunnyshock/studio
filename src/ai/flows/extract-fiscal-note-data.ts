@@ -22,12 +22,11 @@ export type ExtractFiscalNoteDataInput = z.infer<typeof ExtractFiscalNoteDataInp
 
 const ExtractFiscalNoteDataOutputSchema = z.object({
   documentNumber: z.string().describe('The document number of the fiscal note.'),
-  date: z.string().describe('The emission date of the fiscal note (Data de Emissão).'),
-  totalValue: z.number().describe('The total value of the fiscal note (Valor Total).'),
+  date: z.string().describe('The emission date of the fiscal note (Data de Emissão or Data de Geração).'),
+  totalValue: z.number().describe('The total/gross value of the fiscal note (Valor Total or Valor Bruto).'),
   serviceLocation: z.string().describe('The location where the service was provided (Local de Prestação de Serviço).'),
   taxMunicipality: z.string().describe('The municipality for tax purposes (Município de Incidência).'),
-  servicoExecutado: z.string().describe('The service performed (Serviço Executado).'),
-  numeroAtividade: z.string().describe('The activity number (Número da Atividade).'),
+  servicoExecutado: z.string().describe('The service performed (Serviço Executado), including the activity number (Número da Atividade) if present.'),
   porcentagemIss: z.number().describe('The ISS percentage (Porcentagem do ISS).'),
   valorIss: z.number().describe('The ISS value (Valor do ISS).'),
   porcentagemInss: z.number().describe('The INSS percentage (Porcentagem do INSS).'),
@@ -48,12 +47,11 @@ const prompt = ai.definePrompt({
 
   Extraia as seguintes informações do documento de nota fiscal:
   - Número do Documento
-  - Data de Emissão
-  - Valor Total
+  - Data de Emissão / Data de Geração
+  - Valor Total / Valor Bruto
   - Local de Prestação de Serviço
   - Município de Incidência
-  - Serviço Executado
-  - Número da Atividade
+  - Serviço Executado (incluindo o Número da Atividade, se houver, no mesmo campo)
   - Porcentagem do ISS
   - Valor do ISS
   - Porcentagem do INSS
