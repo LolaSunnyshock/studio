@@ -1,8 +1,8 @@
 {
   "headerBackground": {
-    "src": "https://picsum.photos/seed/gestao-documental-fundo/1200/300",
-    "width": 1200,
-    "height": 300,
+    "src": "https://storage.googleapis.com/res-aif-prod/v1/mediastore/project/351605330896/1722806283756_0.png",
+    "width": 1024,
+    "height": 576,
     "alt": "Gestão Documental Setor Administrativo",
     "data-ai-hint": "document management office"
   }
