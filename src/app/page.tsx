@@ -27,7 +27,7 @@ export default function Home() {
             </h1>
         </header>
 
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-xl mx-auto">
           <FiscalNoteValidator />
         </div>
       </main>
